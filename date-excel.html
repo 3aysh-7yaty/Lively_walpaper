@@ -252,9 +252,223 @@
             text-align: center;
             letter-spacing: 0.04em;
         }
+
+        /* ═══════════════ Productivity widgets (upper middle) ═══════════════ */
+        .mid-col {
+            position: absolute;
+            top: 0; bottom: 0;
+            right: clamp(500px, 38%, 680px);   /* sits right beside .right-col */
+            z-index: 1;
+            display: flex;
+            justify-content: flex-end;
+            align-items: flex-start;
+            padding: 1.4rem 0.6rem 0 0;
+            pointer-events: none;
+        }
+        .widget {
+            pointer-events: auto;
+            width: 380px;
+            max-width: 100%;
+            height: 440px;
+            display: flex;
+            flex-direction: column;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.07);
+            overflow: hidden;
+        }
+        .w-head {
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.65rem 0.9rem;
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+        }
+        .w-tab {
+            width: 32px; height: 32px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 7px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.05);
+            color: var(--muted);
+            cursor: pointer;
+            transition: transform 0.15s ease, background 0.3s ease, color 0.2s;
+        }
+        .w-tab svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+        .w-tab:hover  { transform: scale(1.1); color: #fff; }
+        .w-tab:active { transform: scale(0.93); }
+        .w-tab.active {
+            background: linear-gradient(135deg, var(--mode-a), var(--mode-b));
+            border-color: transparent;
+            color: #fff;
+            box-shadow: 0 3px 10px var(--mode-shadow);
+        }
+        .w-title {
+            margin-left: auto;
+            font-size: 0.6rem; font-weight: 600;
+            letter-spacing: 0.15em; text-transform: uppercase;
+            color: var(--accent2); opacity: 0.8;
+        }
+        .w-body { flex: 1; min-height: 0; position: relative; }
+        .w-pane { position: absolute; inset: 0; padding: 0.9rem; display: none; flex-direction: column; gap: 0.6rem; animation: wfade 0.25s ease; }
+        .w-pane.active { display: flex; }
+        @keyframes wfade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+        .w-label { font-size: 0.58rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent2); }
+        .w-input, .w-select, .w-textarea {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 8px;
+            color: var(--text);
+            font-family: inherit; font-size: 0.85rem;
+            padding: 0.45rem 0.6rem;
+            outline: none; min-width: 0;
+            transition: border-color 0.2s;
+        }
+        .w-input:focus, .w-select:focus, .w-textarea:focus { border-color: var(--accent2); }
+        .w-select option { background: #161b22; color: var(--text); }
+        .w-btn {
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 8px; color: var(--text);
+            font-family: inherit; font-size: 0.7rem; font-weight: 600;
+            padding: 0.4rem 0.7rem; cursor: pointer;
+            transition: background 0.15s, transform 0.1s;
+        }
+        .w-btn:hover  { background: rgba(255,255,255,0.14); }
+        .w-btn:active { transform: scale(0.96); }
+
+        /* — Hijri converter — */
+        .seg { display: flex; gap: 0.4rem; align-items: center; }
+        .seg .w-btn { flex: 1; }
+        .seg .w-btn.on { background: linear-gradient(135deg, var(--mode-a), var(--mode-b)); border-color: transparent; color: #fff; }
+        .date-row { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 0.4rem; }
+        .conv-result {
+            margin-top: 0.3rem; padding: 0.9rem;
+            background: rgba(0,0,0,0.22);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 10px;
+            display: flex; flex-direction: column; gap: 0.25rem;
+            flex: 1; justify-content: center;
+        }
+        .conv-big   { font-size: 1.15rem; font-weight: 300; color: #fff; line-height: 1.3; }
+        .conv-num   { font-size: 0.95rem; font-weight: 600; color: var(--accent2); font-variant-numeric: tabular-nums; }
+        .conv-sub   { font-size: 0.7rem; color: var(--muted); }
+        .conv-err   { color: #ff7b72; font-size: 0.8rem; }
+
+        /* — Calculator — */
+        .calc-display {
+            background: rgba(0,0,0,0.25);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 10px;
+            padding: 0.6rem 0.8rem;
+            text-align: right;
+            min-height: 78px;
+            display: flex; flex-direction: column; justify-content: flex-end;
+            overflow: hidden;
+        }
+        .calc-expr { font-size: 0.72rem; color: var(--muted); min-height: 1em; font-variant-numeric: tabular-nums; }
+        .calc-val  { font-size: 2.1rem; font-weight: 200; color: #fff; font-variant-numeric: tabular-nums; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .calc-keys { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(5, 1fr); gap: 0.4rem; }
+        .ck {
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.06);
+            color: var(--text);
+            border-radius: 9px;
+            font-family: inherit; font-size: 1rem; font-weight: 400;
+            cursor: pointer;
+            transition: background 0.12s, transform 0.08s;
+        }
+        .ck:hover  { background: rgba(255,255,255,0.13); }
+        .ck:active { transform: scale(0.94); }
+        .ck.fn { color: var(--accent2); }
+        .ck.op { background: rgba(255,255,255,0.1); color: var(--accent2); font-weight: 600; }
+        .ck.eq { background: linear-gradient(135deg, var(--mode-a), var(--mode-b)); border-color: transparent; color: #fff; font-weight: 600; }
+        .ck.zero { grid-column: span 2; }
+
+        /* — Notes — */
+        .notes-bar { display: flex; align-items: center; gap: 0.4rem; }
+        .notes-bar .w-btn { padding: 0.35rem 0.6rem; }
+        .notes-bar .spacer { flex: 1; }
+        .notes-list {
+            flex-shrink: 0; max-height: 112px; overflow-y: auto;
+            display: flex; flex-direction: column; gap: 3px;
+            scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.1) transparent;
+        }
+        .note-item {
+            display: flex; justify-content: space-between; gap: 0.5rem;
+            padding: 0.3rem 0.55rem; border-radius: 7px; cursor: pointer;
+            border: 1px solid transparent; font-size: 0.74rem; color: var(--muted);
+        }
+        .note-item:hover { background: rgba(255,255,255,0.05); }
+        .note-item.sel { background: rgba(255,255,255,0.08); border-color: var(--accent2); color: var(--text); }
+        .note-item span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .note-item span:last-child  { font-size: 0.6rem; opacity: 0.65; flex-shrink: 0; align-self: center; }
+        .w-textarea { flex: 1; resize: none; line-height: 1.5; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.1) transparent; }
+        .w-textarea::placeholder { color: rgba(139,148,158,0.6); }
     </style>
 </head>
 <body>
+
+    <!-- Productivity widgets (upper middle) -->
+    <div class="mid-col">
+        <div class="widget">
+            <div class="w-head">
+                <div class="w-tab active" data-tab="hijri" title="Hijri ⇄ Gregorian">
+                    <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M9 15h6M13 13l2 2-2 2"/></svg>
+                </div>
+                <div class="w-tab" data-tab="calc" title="Calculator">
+                    <svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg>
+                </div>
+                <div class="w-tab" data-tab="notes" title="Notes">
+                    <svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14.5 3v4.5H19M8.5 12h7M8.5 16h5"/></svg>
+                </div>
+                <div class="w-title" id="wTitle">Hijri ⇄ Gregorian</div>
+            </div>
+
+            <div class="w-body">
+                <!-- 1 · Date converter -->
+                <div class="w-pane active" id="pane-hijri">
+                    <div class="seg">
+                        <button class="w-btn on" id="dirH2G">Hijri → Gregorian</button>
+                        <button class="w-btn" id="dirG2H">Gregorian → Hijri</button>
+                    </div>
+                    <div class="w-label" id="convFromLabel">Hijri date (yyyy/mm/dd)</div>
+                    <div class="date-row">
+                        <input class="w-input" id="cvY" type="number" placeholder="yyyy">
+                        <input class="w-input" id="cvM" type="number" min="1" max="12" placeholder="mm">
+                        <input class="w-input" id="cvD" type="number" min="1" max="31" placeholder="dd">
+                    </div>
+                    <div class="seg"><button class="w-btn" id="cvToday">Use today</button></div>
+                    <div class="conv-result" id="cvOut"></div>
+                </div>
+
+                <!-- 2 · Calculator -->
+                <div class="w-pane" id="pane-calc">
+                    <div class="calc-display">
+                        <div class="calc-expr" id="calcExpr"></div>
+                        <div class="calc-val" id="calcVal">0</div>
+                    </div>
+                    <div class="calc-keys" id="calcKeys"></div>
+                </div>
+
+                <!-- 3 · Notes -->
+                <div class="w-pane" id="pane-notes">
+                    <div class="notes-bar">
+                        <span class="w-label">Notes</span>
+                        <span class="spacer"></span>
+                        <button class="w-btn" id="noteNew">+ New</button>
+                        <button class="w-btn" id="noteDel">Delete</button>
+                    </div>
+                    <div class="notes-list" id="noteList"></div>
+                    <textarea class="w-textarea" id="noteText" placeholder="Start typing… (saved automatically)" spellcheck="false"></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <div class="right-col">
 
@@ -681,6 +895,218 @@
     }
     setInterval(updateClock, 1000);
     updateClock();
+
+    /* ═══════════════════════════════════════════════════
+       PRODUCTIVITY WIDGETS
+    ═══════════════════════════════════════════════════ */
+    const store = {
+        get(k, fallback) { try { const v = localStorage.getItem(k); return v === null ? fallback : JSON.parse(v); } catch { return fallback; } },
+        set(k, v)        { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+    };
+
+    /* ── Tab switching ── */
+    const TAB_TITLES = { hijri: 'Hijri ⇄ Gregorian', calc: 'Calculator', notes: 'Notes' };
+    let activeTab = store.get('wp_tab', 'hijri');
+    if (!TAB_TITLES[activeTab]) activeTab = 'hijri';
+
+    function showTab(name) {
+        activeTab = name;
+        store.set('wp_tab', name);
+        document.querySelectorAll('.w-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+        document.querySelectorAll('.w-pane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + name));
+        document.getElementById('wTitle').textContent = TAB_TITLES[name];
+    }
+    document.querySelectorAll('.w-tab').forEach(t => t.addEventListener('click', () => showTab(t.dataset.tab)));
+
+    /* ── 1 · Hijri ⇄ Gregorian ── */
+    const hijriFmt = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC' });
+    const dayFmt   = new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone: 'UTC' });
+    const H_MIN = 1318, H_MAX = 1560;   // supported range (~1900–2140 CE)
+
+    const dayToDate = n => new Date(n * 864e5 + 432e5);   // noon UTC
+    function dateToHijri(date) {
+        const p = hijriFmt.formatToParts(date), g = t => parseInt(p.find(x => x.type === t).value, 10);
+        return { y: g('year'), m: g('month'), d: g('day') };
+    }
+    function hijriToDate(y, m, d) {
+        const key = y * 10000 + m * 100 + d;
+        let lo = Math.floor(Date.UTC(1890, 0, 1) / 864e5), hi = Math.floor(Date.UTC(2150, 0, 1) / 864e5);
+        const k = n => { const h = dateToHijri(dayToDate(n)); return h.y * 10000 + h.m * 100 + h.d; };
+        while (lo < hi) { const mid = (lo + hi) >> 1; if (k(mid) < key) lo = mid + 1; else hi = mid; }
+        return k(lo) === key ? dayToDate(lo) : null;   // null → e.g. day 30 in a 29-day month
+    }
+
+    const cvD = document.getElementById('cvD'), cvM = document.getElementById('cvM'), cvY = document.getElementById('cvY');
+    const cvOut = document.getElementById('cvOut'), cvLabel = document.getElementById('convFromLabel');
+    let convDir = store.get('wp_dir', 'h2g');
+
+    function setToday() {
+        const now = new Date(), noon = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), 12));
+        if (convDir === 'h2g') { const h = dateToHijri(noon); cvD.value = h.d; cvM.value = h.m; cvY.value = h.y; }
+        else { cvD.value = now.getDate(); cvM.value = now.getMonth() + 1; cvY.value = now.getFullYear(); }
+        convert();
+    }
+    function setDir(dir, carry) {
+        // carry the current result over as the new input (swap behaviour)
+        let next = null;
+        if (carry) { const r = currentResult(); if (r) next = r; }
+        convDir = dir; store.set('wp_dir', dir);
+        document.getElementById('dirH2G').classList.toggle('on', dir === 'h2g');
+        document.getElementById('dirG2H').classList.toggle('on', dir === 'g2h');
+        cvLabel.textContent = dir === 'h2g' ? 'Hijri date (yyyy/mm/dd)' : 'Gregorian date (yyyy/mm/dd)';
+        cvM.value = '';
+        if (next) { cvD.value = next.d; cvM.value = next.m; cvY.value = next.y; convert(); } else setToday();
+    }
+    function currentResult() {
+        const d = +cvD.value, m = +cvM.value, y = +cvY.value;
+        if (!d || !m || !y) return null;
+        if (convDir === 'h2g') {
+            const dt = hijriToDate(y, m, d); if (!dt) return null;
+            return { d: dt.getUTCDate(), m: dt.getUTCMonth() + 1, y: dt.getUTCFullYear(), date: dt };
+        }
+        const dt = new Date(Date.UTC(y, m - 1, d, 12));
+        if (dt.getUTCDate() !== d) return null;
+        const h = dateToHijri(dt); return { ...h, date: dt };
+    }
+    const p2 = n => String(n).padStart(2, '0');
+    function convert() {
+        const d = +cvD.value, m = +cvM.value, y = +cvY.value;
+        if (!d || !m || !y) { cvOut.innerHTML = '<div class="conv-sub">Enter year / month / day.</div>'; return; }
+        if (m < 1 || m > 12) { cvOut.innerHTML = '<div class="conv-err">Month must be 1–12.</div>'; return; }
+        if (convDir === 'h2g' && (y < H_MIN || y > H_MAX)) { cvOut.innerHTML = `<div class="conv-err">Hijri year must be between ${H_MIN} and ${H_MAX}.</div>`; return; }
+        const r = currentResult();
+        if (!r) { cvOut.innerHTML = '<div class="conv-err">That date doesn’t exist in this month.</div>'; return; }
+        const weekday = dayFmt.format(r.date);
+        const label = convDir === 'h2g' ? 'Gregorian' : 'Hijri (Umm al-Qura)';
+        cvOut.innerHTML = `
+            <div class="conv-sub">${label}</div>
+            <div class="conv-big" style="font-size:2rem;font-variant-numeric:tabular-nums">${r.y}/${p2(r.m)}/${p2(r.d)}</div>
+            <div class="conv-sub">${weekday}</div>`;
+    }
+    [cvD, cvM, cvY].forEach(el => el.addEventListener('input', convert));
+    document.getElementById('cvToday').addEventListener('click', setToday);
+    document.getElementById('dirH2G').addEventListener('click', () => convDir !== 'h2g' && setDir('h2g', true));
+    document.getElementById('dirG2H').addEventListener('click', () => convDir !== 'g2h' && setDir('g2h', true));
+
+    /* ── 2 · Calculator ── */
+    const calcValEl = document.getElementById('calcVal'), calcExprEl = document.getElementById('calcExpr');
+    const calc = { cur: '0', prev: null, op: null, fresh: false, err: false };
+    const OPS = { '+': '+', '−': '−', '×': '×', '÷': '÷' };
+    const KEYS = [
+        ['AC','fn'],['⌫','fn'],['%','fn'],['÷','op'],
+        ['7'],['8'],['9'],['×','op'],
+        ['4'],['5'],['6'],['−','op'],
+        ['1'],['2'],['3'],['+','op'],
+        ['0','zero'],['.'],['=','eq']
+    ];
+    document.getElementById('calcKeys').innerHTML = KEYS.map(([k, c]) => `<button class="ck ${c || ''}" data-k="${k}">${k}</button>`).join('');
+
+    const fmtNum = n => {
+        if (!isFinite(n)) return 'Error';
+        let s = parseFloat(n.toPrecision(12)).toString();
+        if (s.includes('e')) return s;
+        const [i, f] = s.split('.');
+        return i.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (f ? '.' + f : '');
+    };
+    const num = s => parseFloat(String(s).replace(/,/g, ''));
+    function compute(a, b, op) {
+        switch (op) { case '+': return a + b; case '−': return a - b; case '×': return a * b; case '÷': return b === 0 ? NaN : a / b; }
+        return b;
+    }
+    function calcRender() {
+        calcValEl.textContent = calc.err ? 'Error' : (calc.cur.endsWith('.') || /\.\d*0$/.test(calc.cur) || calc.cur.includes('e') ? calc.cur : fmtNum(num(calc.cur)));
+        calcExprEl.textContent = calc.prev !== null && calc.op ? `${fmtNum(calc.prev)} ${calc.op}` : '';
+    }
+    function calcKey(k) {
+        if (calc.err && k !== 'AC') calcKey('AC');
+        if (/^\d$/.test(k)) {
+            if (calc.fresh) { calc.cur = k; calc.fresh = false; }
+            else if (calc.cur.replace(/[-.]/g, '').length < 14) calc.cur = calc.cur === '0' ? k : calc.cur + k;
+        } else if (k === '.') {
+            if (calc.fresh) { calc.cur = '0.'; calc.fresh = false; }
+            else if (!calc.cur.includes('.')) calc.cur += '.';
+        } else if (OPS[k]) {
+            if (calc.op && !calc.fresh) {
+                const r = compute(calc.prev, num(calc.cur), calc.op);
+                if (!isFinite(r)) { calc.err = true; calcRender(); return; }
+                calc.prev = r; calc.cur = String(r);
+            } else calc.prev = num(calc.cur);
+            calc.op = k; calc.fresh = true;
+        } else if (k === '=') {
+            if (calc.op) {
+                const r = compute(calc.prev, num(calc.cur), calc.op);
+                if (!isFinite(r)) { calc.err = true; calcRender(); return; }
+                calc.cur = String(parseFloat(r.toPrecision(12))); calc.prev = null; calc.op = null; calc.fresh = true;
+            }
+        } else if (k === 'AC') {
+            calc.cur = '0'; calc.prev = null; calc.op = null; calc.fresh = false; calc.err = false;
+        } else if (k === '⌫') {
+            if (calc.fresh) return;
+            calc.cur = calc.cur.length > 1 && !(calc.cur.length === 2 && calc.cur[0] === '-') ? calc.cur.slice(0, -1) : '0';
+        } else if (k === '%') {
+            calc.cur = String(parseFloat((num(calc.cur) / 100).toPrecision(12)));
+        }
+        calcRender();
+    }
+    document.getElementById('calcKeys').addEventListener('click', e => { const b = e.target.closest('.ck'); if (b) calcKey(b.dataset.k); });
+    document.addEventListener('keydown', e => {
+        if (activeTab !== 'calc' || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+        const map = { '*': '×', '/': '÷', '-': '−', Enter: '=', Backspace: '⌫', Escape: 'AC', Delete: 'AC' };
+        const k = map[e.key] || e.key;
+        if (/^[0-9.+%=]$/.test(k) || ['×','÷','−','⌫','AC'].includes(k)) { e.preventDefault(); calcKey(k); }
+    });
+    calcRender();
+
+    /* ── 3 · Notes ── */
+    let notes = store.get('wp_notes', []);
+    let selId = store.get('wp_note_sel', null);
+    const noteList = document.getElementById('noteList'), noteText = document.getElementById('noteText');
+    const noteDel = document.getElementById('noteDel');
+    let delTimer = null, saveTimer = null;
+
+    const noteTitle = n => (n.text.split('\n').find(l => l.trim()) || 'Empty note').trim();
+    const noteDate  = n => new Date(n.updated).toLocaleDateString([], { month: 'short', day: 'numeric' });
+    const saveNotes = () => { store.set('wp_notes', notes); store.set('wp_note_sel', selId); };
+
+    function renderNotes() {
+        if (!notes.length) { notes = [{ id: Date.now(), text: '', updated: Date.now() }]; selId = notes[0].id; }
+        if (!notes.some(n => n.id === selId)) selId = notes[0].id;
+        noteList.innerHTML = notes.map(n => `
+            <div class="note-item ${n.id === selId ? 'sel' : ''}" data-id="${n.id}">
+                <span></span><span>${noteDate(n)}</span>
+            </div>`).join('');
+        [...noteList.children].forEach((el, i) => el.firstElementChild.textContent = noteTitle(notes[i]));
+        noteText.value = notes.find(n => n.id === selId).text;
+    }
+    noteList.addEventListener('click', e => {
+        const it = e.target.closest('.note-item'); if (!it) return;
+        selId = +it.dataset.id; saveNotes(); renderNotes();
+    });
+    noteText.addEventListener('input', () => {
+        const n = notes.find(x => x.id === selId); if (!n) return;
+        n.text = noteText.value; n.updated = Date.now();
+        const el = noteList.querySelector(`[data-id="${selId}"]`);
+        if (el) el.firstElementChild.textContent = noteTitle(n);
+        clearTimeout(saveTimer); saveTimer = setTimeout(saveNotes, 300);
+    });
+    document.getElementById('noteNew').addEventListener('click', () => {
+        const n = { id: Date.now(), text: '', updated: Date.now() };
+        notes.unshift(n); selId = n.id; saveNotes(); renderNotes(); noteText.focus();
+    });
+    noteDel.addEventListener('click', () => {
+        if (noteDel.dataset.armed !== '1') {          // first click arms, second confirms
+            noteDel.dataset.armed = '1'; noteDel.textContent = 'Sure?';
+            delTimer = setTimeout(() => { noteDel.dataset.armed = ''; noteDel.textContent = 'Delete'; }, 2000);
+            return;
+        }
+        clearTimeout(delTimer); noteDel.dataset.armed = ''; noteDel.textContent = 'Delete';
+        notes = notes.filter(n => n.id !== selId); selId = null; renderNotes(); saveNotes();
+    });
+
+    /* ── init ── */
+    renderNotes();
+    setDir(convDir, false);
+    showTab(activeTab);
     </script>
 </body>
 </html>

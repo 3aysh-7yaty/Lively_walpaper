@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>خلفية حية — الاختصارات</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --accent2:      #41b883;
+            --bg-dark:      #0d1117;
+            --glass-bg:     rgba(255,255,255,0.045);
+            --glass-border: rgba(255,255,255,0.09);
+            --text:         #e6edf3;
+            --muted:        #8b949e;
+            /* per-mode accent — changed by JS */
+            --mode-a:       #1a5e38;
+            --mode-b:       #217346;
+            --mode-glow:    rgba(33,115,70,0.14);
+            --mode-shadow:  rgba(33,115,70,0.45);
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            width: 100vw;
+            background: var(--bg-dark);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            color: var(--text);
+            overflow: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 55% 70% at 85% 50%, var(--mode-glow) 0%, transparent 70%),
+                linear-gradient(160deg, #0d1117 0%, #0f1b25 100%);
+            z-index: 0;
+            transition: background 0.4s ease;
+        }
+
+        /* ── Right column ── */
+        .right-col {
+            position: absolute;
+            right: 0; top: 0; bottom: 0;
+            width: 38%;
+            min-width: 500px;
+            max-width: 680px;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 1.4rem 1.4rem 1.4rem 1.2rem;
+        }
+
+        /* ── Clock strip ── */
+        .clock-strip {
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            gap: 1.4rem;
+            padding: 0.75rem 1.2rem;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px 14px 0 0;
+            border-bottom: 1px solid rgba(65,184,131,0.15);
+            backdrop-filter: blur(16px);
+            box-shadow: 0 -2px 30px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.07);
+        }
+
+        /* badge wrapper for tooltip */
+        .badge-wrap {
+            position: relative;
+            flex-shrink: 0;
+        }
+        .badge-wrap::after {
+            content: attr(data-tip);
+            position: absolute;
+            bottom: calc(100% + 7px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.8);
+            color: #ccc;
+            font-size: 0.55rem;
+            white-space: nowrap;
+            padding: 3px 8px;
+            border-radius: 5px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .badge-wrap:hover::after { opacity: 1; }
+
+        .app-badge {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--mode-a), var(--mode-b));
+            border-radius: 7px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            font-weight: 800;
+            color: #fff;
+            box-shadow: 0 3px 10px var(--mode-shadow);
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.3s ease;
+        }
+        .app-badge:hover  { transform: scale(1.12); }
+        .app-badge:active { transform: scale(0.93); }
+
+        #clock {
+            font-size: 2.4rem;
+            font-weight: 200;
+            letter-spacing: -1.5px;
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
+            color: #fff;
+            text-shadow: 0 0 40px rgba(65,184,131,0.25);
+            flex-shrink: 0;
+        }
+
+        .date-block {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+            border-left: 1px solid rgba(255,255,255,0.08);
+            padding-left: 1.2rem;
+            flex: 1;
+        }
+
+        .date-greg {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text);
+            opacity: 0.9;
+        }
+        .date-hijri {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--muted);
+        }
+
+        /* mode label (top-right of strip) */
+        .mode-label {
+            margin-left: auto;
+            font-size: 0.6rem;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--accent2);
+            opacity: 0.7;
+            white-space: nowrap;
+            transition: color 0.3s;
+        }
+
+        /* ── Shortcuts panel ── */
+        .shortcuts-panel {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0.9rem 1rem;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-top: none;
+            border-radius: 0 0 14px 14px;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 -1px 0 rgba(255,255,255,0.04);
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255,255,255,0.1) transparent;
+        }
+        .shortcuts-panel::-webkit-scrollbar       { width: 3px; }
+        .shortcuts-panel::-webkit-scrollbar-track { background: transparent; }
+        .shortcuts-panel::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 3px; }
+
+        .all-categories {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0 1.2rem;
+            transition: opacity 0.18s ease;
+        }
+        .all-categories.fading { opacity: 0; }
+
+        .category { margin-bottom: 0.7rem; }
+
+        .category-title {
+            font-size: 0.58rem;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--accent2);
+            padding-bottom: 0.3rem;
+            border-bottom: 1px solid rgba(65,184,131,0.2);
+            margin-bottom: 0.3rem;
+            transition: color 0.3s, border-color 0.3s;
+        }
+
+        .shortcut-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.18rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+        }
+
+        .shortcut-desc {
+            font-size: 0.7rem;
+            color: var(--muted);
+            flex: 1;
+            padding-right: 0.4rem;
+            line-height: 1.3;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .keys {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            flex-shrink: 0;
+        }
+
+        kbd {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1px 5px;
+            min-width: 20px;
+            height: 18px;
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.14);
+            border-bottom-width: 2px;
+            border-radius: 4px;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            font-size: 0.6rem;
+            font-weight: 600;
+            color: var(--text);
+            white-space: nowrap;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
+        }
+
+        .plus { font-size: 0.55rem; color: var(--muted); margin: 0 1px; }
+
+        .footer-note {
+            margin-top: 0.6rem;
+            padding-top: 0.5rem;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            font-size: 0.58rem;
+            color: var(--muted);
+            text-align: center;
+            letter-spacing: 0.04em;
+        }
+
+        /* ═══════════════ Productivity widgets (upper middle) ═══════════════ */
+        .mid-col {
+            position: absolute;
+            top: 0; bottom: 0;
+            right: clamp(500px, 38%, 680px);   /* sits right beside .right-col */
+            z-index: 1;
+            display: flex;
+            justify-content: flex-end;
+            align-items: flex-start;
+            padding: 1.4rem 0.6rem 0 0;
+            pointer-events: none;
+        }
+        .widget {
+            pointer-events: auto;
+            width: 380px;
+            max-width: 100%;
+            height: 440px;
+            display: flex;
+            flex-direction: column;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.07);
+            overflow: hidden;
+        }
+        .w-head {
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.65rem 0.9rem;
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+        }
+        .w-tab {
+            width: 32px; height: 32px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 7px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.05);
+            color: var(--muted);
+            cursor: pointer;
+            transition: transform 0.15s ease, background 0.3s ease, color 0.2s;
+        }
+        .w-tab svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+        .w-tab:hover  { transform: scale(1.1); color: #fff; }
+        .w-tab:active { transform: scale(0.93); }
+        .w-tab.active {
+            background: linear-gradient(135deg, var(--mode-a), var(--mode-b));
+            border-color: transparent;
+            color: #fff;
+            box-shadow: 0 3px 10px var(--mode-shadow);
+        }
+        .w-title {
+            margin-left: auto;
+            font-size: 0.6rem; font-weight: 600;
+            letter-spacing: 0.15em; text-transform: uppercase;
+            color: var(--accent2); opacity: 0.8;
+        }
+        .w-body { flex: 1; min-height: 0; position: relative; }
+        .w-pane { position: absolute; inset: 0; padding: 0.9rem; display: none; flex-direction: column; gap: 0.6rem; animation: wfade 0.25s ease; }
+        .w-pane.active { display: flex; }
+        @keyframes wfade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+        .w-label { font-size: 0.58rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent2); }
+        .w-input, .w-select, .w-textarea {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 8px;
+            color: var(--text);
+            font-family: inherit; font-size: 0.85rem;
+            padding: 0.45rem 0.6rem;
+            outline: none; min-width: 0;
+            transition: border-color 0.2s;
+        }
+        .w-input:focus, .w-select:focus, .w-textarea:focus { border-color: var(--accent2); }
+        .w-select option { background: #161b22; color: var(--text); }
+        .w-btn {
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 8px; color: var(--text);
+            font-family: inherit; font-size: 0.7rem; font-weight: 600;
+            padding: 0.4rem 0.7rem; cursor: pointer;
+            transition: background 0.15s, transform 0.1s;
+        }
+        .w-btn:hover  { background: rgba(255,255,255,0.14); }
+        .w-btn:active { transform: scale(0.96); }
+
+        /* — Hijri converter — */
+        .seg { display: flex; gap: 0.4rem; align-items: center; }
+        .seg .w-btn { flex: 1; }
+        .seg .w-btn.on { background: linear-gradient(135deg, var(--mode-a), var(--mode-b)); border-color: transparent; color: #fff; }
+        .date-row { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 0.4rem; }
+        .conv-result {
+            margin-top: 0.3rem; padding: 0.9rem;
+            background: rgba(0,0,0,0.22);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 10px;
+            display: flex; flex-direction: column; gap: 0.25rem;
+            flex: 1; justify-content: center;
+        }
+        .conv-big   { font-size: 1.15rem; font-weight: 300; color: #fff; line-height: 1.3; }
+        .conv-num   { font-size: 0.95rem; font-weight: 600; color: var(--accent2); font-variant-numeric: tabular-nums; }
+        .conv-sub   { font-size: 0.7rem; color: var(--muted); }
+        .conv-err   { color: #ff7b72; font-size: 0.8rem; }
+
+        /* — Calculator — */
+        .calc-display {
+            background: rgba(0,0,0,0.25);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 10px;
+            padding: 0.6rem 0.8rem;
+            text-align: right;
+            min-height: 78px;
+            display: flex; flex-direction: column; justify-content: flex-end;
+            overflow: hidden;
+        }
+        .calc-expr { font-size: 0.72rem; color: var(--muted); min-height: 1em; font-variant-numeric: tabular-nums; }
+        .calc-val  { font-size: 2.1rem; font-weight: 200; color: #fff; font-variant-numeric: tabular-nums; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .calc-keys { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(5, 1fr); gap: 0.4rem; }
+        .ck {
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.06);
+            color: var(--text);
+            border-radius: 9px;
+            font-family: inherit; font-size: 1rem; font-weight: 400;
+            cursor: pointer;
+            transition: background 0.12s, transform 0.08s;
+        }
+        .ck:hover  { background: rgba(255,255,255,0.13); }
+        .ck:active { transform: scale(0.94); }
+        .ck.fn { color: var(--accent2); }
+        .ck.op { background: rgba(255,255,255,0.1); color: var(--accent2); font-weight: 600; }
+        .ck.eq { background: linear-gradient(135deg, var(--mode-a), var(--mode-b)); border-color: transparent; color: #fff; font-weight: 600; }
+        .ck.zero { grid-column: span 2; }
+
+        /* — Notes — */
+        .notes-bar { display: flex; align-items: center; gap: 0.4rem; }
+        .notes-bar .w-btn { padding: 0.35rem 0.6rem; }
+        .notes-bar .spacer { flex: 1; }
+        .notes-list {
+            flex-shrink: 0; max-height: 112px; overflow-y: auto;
+            display: flex; flex-direction: column; gap: 3px;
+            scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.1) transparent;
+        }
+        .note-item {
+            display: flex; justify-content: space-between; gap: 0.5rem;
+            padding: 0.3rem 0.55rem; border-radius: 7px; cursor: pointer;
+            border: 1px solid transparent; font-size: 0.74rem; color: var(--muted);
+        }
+        .note-item:hover { background: rgba(255,255,255,0.05); }
+        .note-item.sel { background: rgba(255,255,255,0.08); border-color: var(--accent2); color: var(--text); }
+        .note-item span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .note-item span:last-child  { font-size: 0.6rem; opacity: 0.65; flex-shrink: 0; align-self: center; }
+        .w-textarea { flex: 1; resize: none; line-height: 1.5; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.1) transparent; }
+        .w-textarea::placeholder { color: rgba(139,148,158,0.6); }
+
+        /* ═══════════════ Arabic / RTL overrides ═══════════════ */
+        body::before {
+            background:
+                radial-gradient(ellipse 55% 70% at 15% 50%, var(--mode-glow) 0%, transparent 70%),
+                linear-gradient(200deg, #0d1117 0%, #0f1b25 100%);
+        }
+        /* table on the LEFT */
+        .right-col { right: auto; left: 0; padding: 1.4rem 1.2rem 1.4rem 1.4rem; }
+        /* widget right next to the table (to its right) */
+        .mid-col {
+            right: 0; left: clamp(500px, 38%, 680px);
+            direction: ltr; justify-content: flex-start;
+            padding: 1.4rem 0 0 0.6rem;
+        }
+        .widget { direction: rtl; }
+
+        /* Arabic text: no letter-spacing (it breaks letter joining) */
+        .category-title, .mode-label, .w-title, .w-label, .footer-note { letter-spacing: 0; text-transform: none; }
+        .category-title, .w-label, .mode-label, .w-title { font-size: 0.7rem; }
+        .footer-note { font-size: 0.68rem; }
+
+        .mode-label { margin-left: 0; margin-inline-start: auto; }
+        .date-block { border-left: none; padding-left: 0; border-inline-start: 1px solid rgba(255,255,255,0.08); padding-inline-start: 1.2rem; }
+        #clock { direction: ltr; }
+        .date-greg, .date-hijri { direction: ltr; text-align: right; }
+        .shortcut-desc { padding-right: 0; padding-left: 0.4rem; font-size: 0.76rem; }
+        .keys { direction: ltr; }
+
+        .w-title { margin-left: 0; margin-inline-start: auto; }
+        .date-row { direction: ltr; }
+        .date-row .w-input { text-align: center; }
+        .conv-num, .conv-big { direction: ltr; text-align: right; }
+        .conv-sub { text-align: right; }
+        #pane-calc { direction: ltr; }
+        .calc-expr, .calc-val { direction: ltr; }
+        .note-item span:last-child { direction: ltr; }
+    </style>
+</head>
+<body>
+
+    <!-- Productivity widgets (upper middle) -->
+    <div class="mid-col">
+        <div class="widget">
+            <div class="w-head">
+                <div class="w-tab active" data-tab="hijri" title="هجري ⇄ ميلادي">
+                    <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M9 15h6M13 13l2 2-2 2"/></svg>
+                </div>
+                <div class="w-tab" data-tab="calc" title="الآلة الحاسبة">
+                    <svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg>
+                </div>
+                <div class="w-tab" data-tab="notes" title="الملاحظات">
+                    <svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14.5 3v4.5H19M8.5 12h7M8.5 16h5"/></svg>
+                </div>
+                <div class="w-title" id="wTitle">محول التاريخ</div>
+            </div>
+
+            <div class="w-body">
+                <!-- 1 · Date converter -->
+                <div class="w-pane active" id="pane-hijri">
+                    <div class="seg">
+                        <button class="w-btn on" id="dirH2G">من هجري إلى ميلادي</button>
+                        <button class="w-btn" id="dirG2H">من ميلادي إلى هجري</button>
+                    </div>
+                    <div class="w-label" id="convFromLabel">التاريخ الهجري (yyyy/mm/dd)</div>
+                    <div class="date-row">
+                        <input class="w-input" id="cvY" type="number" placeholder="yyyy">
+                        <input class="w-input" id="cvM" type="number" min="1" max="12" placeholder="mm">
+                        <input class="w-input" id="cvD" type="number" min="1" max="31" placeholder="dd">
+                    </div>
+                    <div class="seg"><button class="w-btn" id="cvToday">تاريخ اليوم</button></div>
+                    <div class="conv-result" id="cvOut"></div>
+                </div>
+
+                <!-- 2 · Calculator -->
+                <div class="w-pane" id="pane-calc">
+                    <div class="calc-display">
+                        <div class="calc-expr" id="calcExpr"></div>
+                        <div class="calc-val" id="calcVal">0</div>
+                    </div>
+                    <div class="calc-keys" id="calcKeys"></div>
+                </div>
+
+                <!-- 3 · Notes -->
+                <div class="w-pane" id="pane-notes">
+                    <div class="notes-bar">
+                        <span class="w-label">الملاحظات</span>
+                        <span class="spacer"></span>
+                        <button class="w-btn" id="noteNew">+ جديدة</button>
+                        <button class="w-btn" id="noteDel">حذف</button>
+                    </div>
+                    <div class="notes-list" id="noteList"></div>
+                    <textarea class="w-textarea" id="noteText" placeholder="ابدأ الكتابة… (يُحفظ تلقائيًا)" spellcheck="false" dir="auto"></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="right-col">
+
+        <!-- Clock strip -->
+        <div class="clock-strip">
+            <div class="badge-wrap" id="badgeWrap" data-tip="اضغط للتبديل">
+                <div class="app-badge" id="badge">X</div>
+            </div>
+            <div id="clock">00:00:00</div>
+            <div class="date-block">
+                <div class="date-greg" id="gregorian">جارٍ التحميل…</div>
+                <div class="date-hijri" id="hijri">جارٍ التحميل…</div>
+            </div>
+            <div class="mode-label" id="modeLabel">إكسل</div>
+        </div>
+
+        <!-- Shortcuts panel -->
+        <div class="shortcuts-panel">
+            <div class="all-categories" id="grid"></div>
+            <div class="footer-note" id="footerNote"></div>
+        </div>
+
+    </div>
+
+    <script>
+    /* ═══════════════════════════════════════════════════
+       SHORTCUT DATA — three modes
+    ═══════════════════════════════════════════════════ */
+    const MODES = [
+        {
+            label: 'إكسل',
+            icon:  'X',
+            colorA: '#1a5e38', colorB: '#217346',
+            glow:  'rgba(33,115,70,0.14)',
+            shadow:'rgba(33,115,70,0.45)',
+            accent:'#41b883',
+            footer:'✦ Microsoft Excel لنظام Windows · استخدم مفتاح Fn في الحواسيب المحمولة لمفاتيح F',
+            categories: [
+                { title: 'التنقل', rows: [
+                    ['الانتقال إلى الخلية A1',          [['Ctrl'],'+',['Home']]],
+                    ['الانتقال إلى آخر خلية مستخدمة',   [['Ctrl'],'+',['End']]],
+                    ['القفز إلى حافة البيانات',        [['Ctrl'],'+',['↑↓←→']]],
+                    ['الانتقال إلى خلية محددة',      [['Ctrl'],'+',['G']]],
+                    ['الورقة التالية',               [['Ctrl'],'+',['PgDn']]],
+                    ['الورقة السابقة',           [['Ctrl'],'+',['PgUp']]],
+                    ['بحث واستبدال',           [['Ctrl'],'+',['H']]],
+                ]},
+                { title: 'التحديد', rows: [
+                    ['تحديد العمود بالكامل',     [['Ctrl'],'+',['Space']]],
+                    ['تحديد الصف بالكامل',        [['Shift'],'+',['Space']]],
+                    ['التوسيع إلى حافة البيانات',      [['Ctrl'],'+',['Shift'],'+',['↑↓']]],
+                    ['تحديد الكل',               [['Ctrl'],'+',['A']]],
+                    ['التحديد حتى آخر خلية مستخدمة', [['Ctrl'],'+',['Shift'],'+',['End']]],
+                    ['إضافة نطاق غير متجاور',   [['Ctrl'],'+',['Click']]],
+                    ['تحديد المنطقة الحالية',    [['Ctrl'],'+',['Shift'],'+',['*']]],
+                ]},
+                { title: 'التحرير', rows: [
+                    ['تحرير الخلية النشطة',         [['F2']]],
+                    ['تعبئة للأسفل',                [['Ctrl'],'+',['D']]],
+                    ['تعبئة لليمين',               [['Ctrl'],'+',['R']]],
+                    ['تعبئة سريعة',               [['Ctrl'],'+',['E']]],
+                    ['إدراج التاريخ الحالي',      [['Ctrl'],'+',['⁏']]],
+                    ['إدراج الوقت الحالي',      [['Ctrl'],'+',['Shift'],'+',['⁏']]],
+                    ['إدراج صف / عمود',      [['Ctrl'],'+',['+']]],
+                    ['حذف صف / عمود',      [['Ctrl'],'+',['−']]],
+                    ['تراجع / إعادة',              [['Ctrl'],'+',['Z'],'/',['Y']]],
+                    ['لصق خاص',            [['Ctrl'],'+',['Alt'],'+',['V']]],
+                ]},
+                { title: 'الصيغ', rows: [
+                    ['الجمع التلقائي',                  [['Alt'],'+',['=']]],
+                    ['تبديل عرض الصيغ',      [['Ctrl'],'+',['`']]],
+                    ['مرجع مطلق / نسبي',  [['F4']]],
+                    ['نافذة إدراج دالة',   [['Shift'],'+',['F3']]],
+                    ['إعادة حساب المصنف',     [['F9']]],
+                    ['تتبع التابعين',         [['Ctrl'],'+',[']']]],
+                    ['تتبع السابقين',         [['Ctrl'],'+',['[']]],
+                    ['إدخال صيغة مصفوفة',      [['Ctrl'],'+',['Shift'],'+',['Enter']]],
+                    ['مدير الأسماء',             [['Ctrl'],'+',['F3']]],
+                    ['تقييم الصيغة',         [['Alt'],'+',['M'],'+',['V']]],
+                ]},
+                { title: 'التنسيق', rows: [
+                    ['نافذة تنسيق الخلايا',      [['Ctrl'],'+',['1']]],
+                    ['غامق / مائل / تسطير',[['Ctrl'],'+',['B/I/U']]],
+                    ['يتوسطه خط',            [['Ctrl'],'+',['5']]],
+                    ['تنسيق الأرقام',            [['Ctrl'],'+',['Shift'],'+',['!']]],
+                    ['تنسيق العملة',          [['Ctrl'],'+',['Shift'],'+',['$']]],
+                    ['تنسيق النسبة المئوية',           [['Ctrl'],'+',['Shift'],'+',['%']]],
+                    ['تنسيق التاريخ',              [['Ctrl'],'+',['Shift'],'+',['#']]],
+                    ['التنسيق العلمي',        [['Ctrl'],'+',['Shift'],'+',['^']]],
+                ]},
+                { title: 'المصنف والعرض', rows: [
+                    ['حفظ',                     [['Ctrl'],'+',['S']]],
+                    ['حفظ باسم',                  [['F12']]],
+                    ['مصنف جديد',             [['Ctrl'],'+',['N']]],
+                    ['فتح مصنف',            [['Ctrl'],'+',['O']]],
+                    ['طباعة',                    [['Ctrl'],'+',['P']]],
+                    ['إغلاق المصنف',           [['Ctrl'],'+',['W']]],
+                    ['تجميد / إلغاء تجميد الألواح',  [['Alt'],'+',['W'],'+',['F']]],
+                    ['إدراج ورقة جديدة',         [['Shift'],'+',['F11']]],
+                    ['إعادة تسمية الورقة',             [['Alt'],'+',['O'],'+',['H'],'+',['R']]],
+                    ['نافذة التكبير',              [['Alt'],'+',['W'],'+',['Q']]],
+                ]},
+            ]
+        },
+        {
+            label: 'أوفيس',
+            icon:  'O',
+            colorA: '#b13d20', colorB: '#d83b01',
+            glow:  'rgba(216,59,1,0.14)',
+            shadow:'rgba(216,59,1,0.45)',
+            accent:'#f4845f',
+            footer:'✦ مشتركة بين Word · PowerPoint · Outlook · OneNote',
+            categories: [
+                { title: 'عام', rows: [
+                    ['حفظ',                     [['Ctrl'],'+',['S']]],
+                    ['حفظ باسم',                  [['F12']]],
+                    ['تراجع / إعادة',              [['Ctrl'],'+',['Z'],'/',['Y']]],
+                    ['قص / نسخ / لصق',       [['Ctrl'],'+',['X/C/V']]],
+                    ['لصق خاص',            [['Ctrl'],'+',['Alt'],'+',['V']]],
+                    ['تحديد الكل',               [['Ctrl'],'+',['A']]],
+                    ['بحث',                     [['Ctrl'],'+',['F']]],
+                    ['بحث واستبدال',           [['Ctrl'],'+',['H']]],
+                    ['طباعة',                    [['Ctrl'],'+',['P']]],
+                    ['مستند جديد',             [['Ctrl'],'+',['N']]],
+                ]},
+                { title: 'تنسيق النص', rows: [
+                    ['غامق',                     [['Ctrl'],'+',['B']]],
+                    ['مائل',                   [['Ctrl'],'+',['I']]],
+                    ['تسطير',                [['Ctrl'],'+',['U']]],
+                    ['يتوسطه خط',            [['Alt'],'+',['H'],'+',['4']]],
+                    ['نص سفلي',                [['Ctrl'],'+',['=']]],
+                    ['نص علوي',              [['Ctrl'],'+',['Shift'],'+',['+']]],
+                    ['تكبير الخط',       [['Ctrl'],'+',['Shift'],'+',['>']]],
+                    ['تصغير الخط',       [['Ctrl'],'+',['Shift'],'+',['<']]],
+                    ['مسح التنسيق',         [['Ctrl'],'+',['Space']]],
+                    ['نسخ التنسيق',           [['Alt'],'+',['H'],'+',['FP']]],
+                ]},
+                { title: 'الفقرة (Word)', rows: [
+                    ['محاذاة لليسار',               [['Ctrl'],'+',['L']]],
+                    ['توسيط',             [['Ctrl'],'+',['E']]],
+                    ['محاذاة لليمين',              [['Ctrl'],'+',['R']]],
+                    ['ضبط',                  [['Ctrl'],'+',['J']]],
+                    ['زيادة المسافة البادئة',                   [['Ctrl'],'+',['M']]],
+                    ['تقليل المسافة البادئة',                  [['Ctrl'],'+',['Shift'],'+',['M']]],
+                    ['قائمة نقطية',              [['Ctrl'],'+',['Shift'],'+',['L']]],
+                    ['تباعد الأسطر 1',           [['Ctrl'],'+',['1']]],
+                    ['تباعد الأسطر 2',           [['Ctrl'],'+',['2']]],
+                    ['إدراج فاصل صفحة',        [['Ctrl'],'+',['Enter']]],
+                ]},
+                { title: 'التنقل', rows: [
+                    ['الانتقال إلى البداية',        [['Ctrl'],'+',['Home']]],
+                    ['الانتقال إلى النهاية',              [['Ctrl'],'+',['End']]],
+                    ['كلمة لليسار / لليمين',        [['Ctrl'],'+',['←/→']]],
+                    ['فقرة للأعلى / للأسفل',      [['Ctrl'],'+',['↑/↓']]],
+                    ['الانتقال إلى صفحة (Word)',         [['Ctrl'],'+',['G']]],
+                    ['فارز الشرائح (PPT)',        [['Alt'],'+',['V'],'+',['D']]],
+                    ['الشريحة التالية (PPT)',          [['PgDn']]],
+                    ['الشريحة السابقة (PPT)',          [['PgUp']]],
+                    ['بدء عرض الشرائح (PPT)',     [['F5']]],
+                    ['تبديل النافذة',            [['Ctrl'],'+',['F6']]],
+                ]},
+                { title: 'الشريط والواجهة', rows: [
+                    ['تفعيل الشريط',          [['Alt']]],
+                    ['طي / توسيع الشريط', [['Ctrl'],'+',['F1']]],
+                    ['فتح المساعدة',                [['F1']]],
+                    ['التدقيق الإملائي والنحوي',       [['F7']]],
+                    ['معجم المرادفات',                [['Shift'],'+',['F7']]],
+                    ['عدد الكلمات',               [['Ctrl'],'+',['Shift'],'+',['G']]],
+                    ['التكبير والتصغير',                     [['Alt'],'+',['W'],'+',['Q']]],
+                    ['لوحة المراجعة',              [['Alt'],'+',['R'],'+',['RP']]],
+                    ['تتبع التغييرات',            [['Ctrl'],'+',['Shift'],'+',['E']]],
+                    ['إدراج تعليق',           [['Ctrl'],'+',['Alt'],'+',['M']]],
+                ]},
+                { title: 'Outlook (البريد)', rows: [
+                    ['بريد جديد',                [['Ctrl'],'+',['N']]],
+                    ['رد',                    [['Ctrl'],'+',['R']]],
+                    ['رد على الجميع',                [['Ctrl'],'+',['Shift'],'+',['R']]],
+                    ['إعادة توجيه',                  [['Ctrl'],'+',['F']]],
+                    ['إرسال',                     [['Ctrl'],'+',['Enter']]],
+                    ['وضع علامة على الرسالة',             [['Insert']]],
+                    ['تعليم كمقروء',             [['Ctrl'],'+',['Q']]],
+                    ['التبديل إلى التقويم',       [['Ctrl'],'+',['2']]],
+                    ['التبديل إلى البريد',           [['Ctrl'],'+',['1']]],
+                    ['بحث في البريد',              [['Ctrl'],'+',['E']]],
+                ]},
+            ]
+        },
+        {
+            label: 'ويندوز 11',
+            icon:  '⊞',
+            colorA: '#003d8f', colorB: '#0067c0',
+            glow:  'rgba(0,103,192,0.16)',
+            shadow:'rgba(0,103,192,0.45)',
+            accent:'#60b4ff',
+            footer:'✦ Windows 11 — مرجع اختصارات لوحة المفاتيح',
+            categories: [
+                { title: 'ابدأ وشريط المهام', rows: [
+                    ['فتح قائمة ابدأ',          [['⊞ Win']]],
+                    ['فتح مركز الإجراءات',       [['⊞ Win'],'+',['A']]],
+                    ['فتح الأدوات',             [['⊞ Win'],'+',['W']]],
+                    ['فتح البحث',              [['⊞ Win'],'+',['S']]],
+                    ['فتح الإعدادات',            [['⊞ Win'],'+',['I']]],
+                    ['فتح مستكشف الملفات',       [['⊞ Win'],'+',['E']]],
+                    ['فتح نافذة التشغيل',          [['⊞ Win'],'+',['R']]],
+                    ['قفل الشاشة',              [['⊞ Win'],'+',['L']]],
+                    ['فتح مدير المهام',        [['Ctrl'],'+',['Shift'],'+',['Esc']]],
+                    ['إظهار سطح المكتب',          [['⊞ Win'],'+',['D']]],
+                ]},
+                { title: 'إدارة النوافذ', rows: [
+                    ['تثبيت النافذة يسارًا',         [['⊞ Win'],'+',['←']]],
+                    ['تثبيت النافذة يمينًا',        [['⊞ Win'],'+',['→']]],
+                    ['تكبير النافذة',          [['⊞ Win'],'+',['↑']]],
+                    ['تصغير النافذة',          [['⊞ Win'],'+',['↓']]],
+                    ['تثبيت في الزاوية',           [['⊞ Win'],'+',['↑/↓'],'+',['←/→']]],
+                    ['التبديل بين نوافذ التطبيق نفسه',  [['Alt'],'+',['`']]],
+                    ['التبديل بين كل النوافذ',     [['Alt'],'+',['Tab']]],
+                    ['عرض المهام',                [['⊞ Win'],'+',['Tab']]],
+                    ['إغلاق النافذة',             [['Alt'],'+',['F4']]],
+                    ['تصغير الكل',             [['⊞ Win'],'+',['M']]],
+                ]},
+                { title: 'أسطح المكتب الافتراضية', rows: [
+                    ['سطح مكتب افتراضي جديد',      [['⊞ Win'],'+',['Ctrl'],'+',['D']]],
+                    ['سطح المكتب التالي',             [['⊞ Win'],'+',['Ctrl'],'+',['→']]],
+                    ['سطح المكتب السابق',         [['⊞ Win'],'+',['Ctrl'],'+',['←']]],
+                    ['إغلاق سطح المكتب الحالي',    [['⊞ Win'],'+',['Ctrl'],'+',['F4']]],
+                    ['نقل النافذة إلى المكتب التالي', [['⊞ Win'],'+',['Ctrl'],'+',['Shift'],'+',['→']]],
+                    ['نقل النافذة إلى المكتب السابق', [['⊞ Win'],'+',['Ctrl'],'+',['Shift'],'+',['←']]],
+                    ['عرض المهام',                [['⊞ Win'],'+',['Tab']]],
+                ]},
+                { title: 'النظام والأدوات', rows: [
+                    ['لقطة شاشة كاملة',        [['⊞ Win'],'+',['PrtScn']]],
+                    ['أداة القصاصات',            [['⊞ Win'],'+',['Shift'],'+',['S']]],
+                    ['لوحة الرموز التعبيرية',             [['⊞ Win'],'+',['.']]],
+                    ['سجل الحافظة',        [['⊞ Win'],'+',['V']]],
+                    ['الكتابة الصوتية',             [['⊞ Win'],'+',['H']]],
+                    ['تكبير المكبّر',        [['⊞ Win'],'+',['+']]],
+                    ['تصغير المكبّر',       [['⊞ Win'],'+',['−']]],
+                    ['تشغيل/إيقاف الراوي',          [['⊞ Win'],'+',['Ctrl'],'+',['Enter']]],
+                    ['قائمة الارتباط السريع',          [['⊞ Win'],'+',['X']]],
+                    ['خصائص النظام',        [['⊞ Win'],'+',['Pause']]],
+                ]},
+                { title: 'المستكشف والملفات', rows: [
+                    ['فتح مستكشف الملفات',       [['⊞ Win'],'+',['E']]],
+                    ['التركيز على شريط العنوان',        [['Alt'],'+',['D']]],
+                    ['البحث في المستكشف',       [['Ctrl'],'+',['F']]],
+                    ['مجلد جديد',               [['Ctrl'],'+',['Shift'],'+',['N']]],
+                    ['إعادة تسمية ملف',              [['F2']]],
+                    ['حذف (سلة المحذوفات)',      [['Delete']]],
+                    ['حذف نهائي',         [['Shift'],'+',['Delete']]],
+                    ['خصائص',               [['Alt'],'+',['Enter']]],
+                    ['جزء المعاينة',             [['Alt'],'+',['P']]],
+                    ['تحديد الكل',               [['Ctrl'],'+',['A']]],
+                ]},
+                { title: 'إمكانية الوصول', rows: [
+                    ['تبديل التباين العالي',     [['Alt'],'+',['Shift'],'+',['PrtScn']]],
+                    ['تبديل مفاتيح التثبيت',       [['Shift',' ×5']]],
+                    ['تبديل مفاتيح التصفية',       [['Shift',' 8s']]],
+                    ['لوحة المفاتيح على الشاشة',       [['⊞ Win'],'+',['Ctrl'],'+',['O']]],
+                    ['وضع التركيز',         [['⊞ Win'],'+',['Ctrl'],'+',['F']]],
+                    ['تبديل الضوء الليلي',       [['⊞ Win'],'+',['A'],' → NL']],
+                ]},
+            ]
+        }
+        ,
+        {
+            label: 'كروم',
+            icon:  '◉',
+            colorA: '#1a6b2e', colorB: '#1a73e8',
+            glow:  'rgba(26,115,232,0.16)',
+            shadow:'rgba(26,115,232,0.45)',
+            accent:'#78b9ff',
+            footer:'✦ Google Chrome لنظام Windows — مرجع اختصارات لوحة المفاتيح',
+            categories: [
+                { title: 'علامات التبويب', rows: [
+                    ['علامة تبويب جديدة',                  [['Ctrl'],'+',['T']]],
+                    ['إغلاق علامة التبويب',                [['Ctrl'],'+',['W']]],
+                    ['إعادة فتح علامة تبويب مغلقة',        [['Ctrl'],'+',['Shift'],'+',['T']]],
+                    ['علامة التبويب التالية',                 [['Ctrl'],'+',['Tab']]],
+                    ['علامة التبويب السابقة',             [['Ctrl'],'+',['Shift'],'+',['Tab']]],
+                    ['الانتقال إلى علامة التبويب 1–8',          [['Ctrl'],'+',['1–8']]],
+                    ['الانتقال إلى آخر علامة تبويب',         [['Ctrl'],'+',['9']]],
+                    ['نقل علامة التبويب لليمين',           [['Ctrl'],'+',['Shift'],'+',['PgDn']]],
+                    ['نقل علامة التبويب لليسار',            [['Ctrl'],'+',['Shift'],'+',['PgUp']]],
+                    ['تثبيت / إلغاء تثبيت علامة التبويب',          [['Alt'],'+',['Shift'],'+',['P']]],
+                ]},
+                { title: 'النوافذ', rows: [
+                    ['نافذة جديدة',               [['Ctrl'],'+',['N']]],
+                    ['نافذة تصفح خفي جديدة',     [['Ctrl'],'+',['Shift'],'+',['N']]],
+                    ['إغلاق النافذة',             [['Ctrl'],'+',['Shift'],'+',['W']]],
+                    ['تصغير النافذة',          [['Alt'],'+',['Space'],'+',['N']]],
+                    ['تكبير النافذة',          [['Alt'],'+',['Space'],'+',['X']]],
+                    ['نافذة كروم التالية',       [['Alt'],'+',['Tab']]],
+                    ['فتح ملف في المتصفح',     [['Ctrl'],'+',['O']]],
+                    ['الخروج من كروم',              [['Ctrl'],'+',['Shift'],'+',['Q']]],
+                ]},
+                { title: 'التنقل', rows: [
+                    ['رجوع',                  [['Alt'],'+',['←']]],
+                    ['تقدّم',               [['Alt'],'+',['→']]],
+                    ['إعادة تحميل الصفحة',              [['Ctrl'],'+',['R']]],
+                    ['إعادة تحميل كاملة (بدون ذاكرة مؤقتة)',    [['Ctrl'],'+',['Shift'],'+',['R']]],
+                    ['إيقاف التحميل',             [['Esc']]],
+                    ['التركيز على شريط العنوان',        [['Ctrl'],'+',['L']]],
+                    ['فتح الرابط في علامة تبويب جديدة',      [['Alt'],'+',['Enter']]],
+                    ['التمرير إلى الأعلى',            [['Ctrl'],'+',['Home']]],
+                    ['التمرير إلى الأسفل',         [['Ctrl'],'+',['End']]],
+                    ['الصفحة التالية (مسافة)',         [['Space']]],
+                ]},
+                { title: 'البحث والتكبير', rows: [
+                    ['بحث في الصفحة',             [['Ctrl'],'+',['F']]],
+                    ['النتيجة التالية',          [['Enter']]],
+                    ['النتيجة السابقة',      [['Shift'],'+',['Enter']]],
+                    ['إغلاق شريط البحث',           [['Esc']]],
+                    ['تكبير',                  [['Ctrl'],'+',['+']]],
+                    ['تصغير',                 [['Ctrl'],'+',['−']]],
+                    ['إعادة ضبط التكبير',               [['Ctrl'],'+',['0']]],
+                    ['تبديل ملء الشاشة',       [['F11']]],
+                    ['ملاءمة عرض الصفحة (PDF)',      [['Ctrl'],'+',['Shift'],'+',['H']]],
+                ]},
+                { title: 'الإشارات المرجعية والسجل', rows: [
+                    ['حفظ الصفحة في الإشارات المرجعية',        [['Ctrl'],'+',['D']]],
+                    ['حفظ كل العلامات في الإشارات المرجعية',        [['Ctrl'],'+',['Shift'],'+',['D']]],
+                    ['فتح مدير الإشارات المرجعية',   [['Ctrl'],'+',['Shift'],'+',['O']]],
+                    ['إظهار شريط الإشارات المرجعية',       [['Ctrl'],'+',['Shift'],'+',['B']]],
+                    ['فتح السجل',             [['Ctrl'],'+',['H']]],
+                    ['فتح التنزيلات',           [['Ctrl'],'+',['J']]],
+                    ['مسح بيانات التصفح',      [['Ctrl'],'+',['Shift'],'+',['Delete']]],
+                ]},
+                { title: 'المطورون وأخرى', rows: [
+                    ['فتح أدوات المطورين',            [['F12']]],
+                    ['فحص العنصر',          [['Ctrl'],'+',['Shift'],'+',['I']]],
+                    ['وحدة تحكم JavaScript',       [['Ctrl'],'+',['Shift'],'+',['J']]],
+                    ['عرض مصدر الصفحة',         [['Ctrl'],'+',['U']]],
+                    ['حفظ الصفحة باسم',             [['Ctrl'],'+',['S']]],
+                    ['طباعة الصفحة',               [['Ctrl'],'+',['P']]],
+                    ['فتح الإعدادات',            [['Alt'],'+',['E']]],
+                    ['فتح مدير المهام',        [['Shift'],'+',['Esc']]],
+                    ['التركيز على الجزء التالي',          [['F6']]],
+                    ['تبديل التصفح بالمؤشر',    [['F7']]],
+                ]},
+            ]
+        }
+    ];
+
+    /* ═══════════════════════════════════════════════════
+       RENDER ENGINE
+    ═══════════════════════════════════════════════════ */
+    let currentMode = 0;
+    const grid       = document.getElementById('grid');
+    const badge      = document.getElementById('badge');
+    const modeLabel  = document.getElementById('modeLabel');
+    const footerNote = document.getElementById('footerNote');
+
+    function keysHTML(keyDef) {
+        return keyDef.map(part => {
+            if (Array.isArray(part)) return `<kbd>${part[0]}</kbd>`;
+            return `<span class="plus">${part}</span>`;
+        }).join('');
+    }
+
+    function renderMode(idx) {
+        const m = MODES[idx];
+
+        // fade out
+        grid.classList.add('fading');
+        setTimeout(() => {
+            // update badge & colors
+            badge.textContent = m.icon;
+            modeLabel.textContent = m.label;
+            footerNote.textContent = m.footer;
+
+            document.documentElement.style.setProperty('--mode-a',      m.colorA);
+            document.documentElement.style.setProperty('--mode-b',      m.colorB);
+            document.documentElement.style.setProperty('--mode-glow',   m.glow);
+            document.documentElement.style.setProperty('--mode-shadow', m.shadow);
+            document.documentElement.style.setProperty('--accent2',     m.accent);
+            badge.style.background = `linear-gradient(135deg, ${m.colorA}, ${m.colorB})`;
+            badge.style.boxShadow  = `0 3px 10px ${m.shadow}`;
+            modeLabel.style.color  = m.accent;
+
+            // rebuild grid
+            grid.innerHTML = m.categories.map(cat => `
+                <div class="category">
+                    <div class="category-title">${cat.title}</div>
+                    ${cat.rows.map(([desc, keys]) => `
+                        <div class="shortcut-row">
+                            <span class="shortcut-desc">${desc}</span>
+                            <span class="keys">${keysHTML(keys)}</span>
+                        </div>`).join('')}
+                </div>`).join('');
+
+            // fade in
+            grid.classList.remove('fading');
+        }, 180);
+    }
+
+    // Click to cycle
+    badge.addEventListener('click', () => {
+        currentMode = (currentMode + 1) % MODES.length;
+        renderMode(currentMode);
+    });
+
+    // Initial render
+    renderMode(0);
+
+    /* ═══════════════════════════════════════════════════
+       CLOCK
+    ═══════════════════════════════════════════════════ */
+    function updateClock() {
+        const now = new Date();
+        const tp = new Intl.DateTimeFormat('ar-u-nu-latn', { hour12: true, hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(now);
+        document.getElementById('clock').innerHTML = tp.map(p =>
+            p.type === 'dayPeriod' ? `<span style="font-size:1rem;font-weight:400;margin-inline-start:0.35rem">${p.value}</span>` : p.value
+        ).join('');
+        const pad = n => String(n).padStart(2, '0');
+        document.getElementById('gregorian').innerText =
+            `${now.getFullYear()}/${pad(now.getMonth()+1)}/${pad(now.getDate())}`;
+
+        const hijriParts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', {
+            day: 'numeric', month: 'numeric', year: 'numeric'
+        }).formatToParts(now);
+        const hY = hijriParts.find(p => p.type === 'year')?.value  ?? '----';
+        const hM = hijriParts.find(p => p.type === 'month')?.value ?? '--';
+        const hD = hijriParts.find(p => p.type === 'day')?.value   ?? '--';
+        document.getElementById('hijri').innerText = `${hY}/${pad(hM)}/${pad(hD)}`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    /* ═══════════════════════════════════════════════════
+       PRODUCTIVITY WIDGETS
+    ═══════════════════════════════════════════════════ */
+    const store = {
+        get(k, fallback) { try { const v = localStorage.getItem(k); return v === null ? fallback : JSON.parse(v); } catch { return fallback; } },
+        set(k, v)        { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+    };
+
+    /* ── Tab switching ── */
+    const TAB_TITLES = { hijri: 'محول التاريخ', calc: 'الآلة الحاسبة', notes: 'الملاحظات' };
+    let activeTab = store.get('wp_tab', 'hijri');
+    if (!TAB_TITLES[activeTab]) activeTab = 'hijri';
+
+    function showTab(name) {
+        activeTab = name;
+        store.set('wp_tab', name);
+        document.querySelectorAll('.w-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+        document.querySelectorAll('.w-pane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + name));
+        document.getElementById('wTitle').textContent = TAB_TITLES[name];
+    }
+    document.querySelectorAll('.w-tab').forEach(t => t.addEventListener('click', () => showTab(t.dataset.tab)));
+
+    /* ── 1 · Hijri ⇄ Gregorian ── */
+    const hijriFmt = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC' });
+    const dayFmt   = new Intl.DateTimeFormat('ar-u-nu-latn', { weekday: 'long', timeZone: 'UTC' });
+    const H_MIN = 1318, H_MAX = 1560;   // supported range (~1900–2140 CE)
+
+    const dayToDate = n => new Date(n * 864e5 + 432e5);   // noon UTC
+    function dateToHijri(date) {
+        const p = hijriFmt.formatToParts(date), g = t => parseInt(p.find(x => x.type === t).value, 10);
+        return { y: g('year'), m: g('month'), d: g('day') };
+    }
+    function hijriToDate(y, m, d) {
+        const key = y * 10000 + m * 100 + d;
+        let lo = Math.floor(Date.UTC(1890, 0, 1) / 864e5), hi = Math.floor(Date.UTC(2150, 0, 1) / 864e5);
+        const k = n => { const h = dateToHijri(dayToDate(n)); return h.y * 10000 + h.m * 100 + h.d; };
+        while (lo < hi) { const mid = (lo + hi) >> 1; if (k(mid) < key) lo = mid + 1; else hi = mid; }
+        return k(lo) === key ? dayToDate(lo) : null;   // null → e.g. day 30 in a 29-day month
+    }
+
+    const cvD = document.getElementById('cvD'), cvM = document.getElementById('cvM'), cvY = document.getElementById('cvY');
+    const cvOut = document.getElementById('cvOut'), cvLabel = document.getElementById('convFromLabel');
+    let convDir = store.get('wp_dir', 'h2g');
+
+    function setToday() {
+        const now = new Date(), noon = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), 12));
+        if (convDir === 'h2g') { const h = dateToHijri(noon); cvD.value = h.d; cvM.value = h.m; cvY.value = h.y; }
+        else { cvD.value = now.getDate(); cvM.value = now.getMonth() + 1; cvY.value = now.getFullYear(); }
+        convert();
+    }
+    function setDir(dir, carry) {
+        // carry the current result over as the new input (swap behaviour)
+        let next = null;
+        if (carry) { const r = currentResult(); if (r) next = r; }
+        convDir = dir; store.set('wp_dir', dir);
+        document.getElementById('dirH2G').classList.toggle('on', dir === 'h2g');
+        document.getElementById('dirG2H').classList.toggle('on', dir === 'g2h');
+        cvLabel.textContent = dir === 'h2g' ? 'التاريخ الهجري (yyyy/mm/dd)' : 'التاريخ الميلادي (yyyy/mm/dd)';
+        cvM.value = '';
+        if (next) { cvD.value = next.d; cvM.value = next.m; cvY.value = next.y; convert(); } else setToday();
+    }
+    function currentResult() {
+        const d = +cvD.value, m = +cvM.value, y = +cvY.value;
+        if (!d || !m || !y) return null;
+        if (convDir === 'h2g') {
+            const dt = hijriToDate(y, m, d); if (!dt) return null;
+            return { d: dt.getUTCDate(), m: dt.getUTCMonth() + 1, y: dt.getUTCFullYear(), date: dt };
+        }
+        const dt = new Date(Date.UTC(y, m - 1, d, 12));
+        if (dt.getUTCDate() !== d) return null;
+        const h = dateToHijri(dt); return { ...h, date: dt };
+    }
+    const p2 = n => String(n).padStart(2, '0');
+    function convert() {
+        const d = +cvD.value, m = +cvM.value, y = +cvY.value;
+        if (!d || !m || !y) { cvOut.innerHTML = '<div class="conv-sub">أدخل السنة والشهر واليوم.</div>'; return; }
+        if (m < 1 || m > 12) { cvOut.innerHTML = '<div class="conv-err">يجب أن يكون الشهر بين 1 و 12.</div>'; return; }
+        if (convDir === 'h2g' && (y < H_MIN || y > H_MAX)) { cvOut.innerHTML = `<div class="conv-err">السنة الهجرية يجب أن تكون بين ${H_MIN} و ${H_MAX}.</div>`; return; }
+        const r = currentResult();
+        if (!r) { cvOut.innerHTML = '<div class="conv-err">هذا التاريخ غير موجود في هذا الشهر.</div>'; return; }
+        const weekday = dayFmt.format(r.date);
+        const label = convDir === 'h2g' ? 'ميلادي' : 'هجري (أم القرى)';
+        cvOut.innerHTML = `
+            <div class="conv-sub">${label}</div>
+            <div class="conv-big" style="font-size:2rem;font-variant-numeric:tabular-nums">${r.y}/${p2(r.m)}/${p2(r.d)}</div>
+            <div class="conv-sub">${weekday}</div>`;
+    }
+    [cvD, cvM, cvY].forEach(el => el.addEventListener('input', convert));
+    document.getElementById('cvToday').addEventListener('click', setToday);
+    document.getElementById('dirH2G').addEventListener('click', () => convDir !== 'h2g' && setDir('h2g', true));
+    document.getElementById('dirG2H').addEventListener('click', () => convDir !== 'g2h' && setDir('g2h', true));
+
+    /* ── 2 · Calculator ── */
+    const calcValEl = document.getElementById('calcVal'), calcExprEl = document.getElementById('calcExpr');
+    const calc = { cur: '0', prev: null, op: null, fresh: false, err: false };
+    const OPS = { '+': '+', '−': '−', '×': '×', '÷': '÷' };
+    const KEYS = [
+        ['AC','fn'],['⌫','fn'],['%','fn'],['÷','op'],
+        ['7'],['8'],['9'],['×','op'],
+        ['4'],['5'],['6'],['−','op'],
+        ['1'],['2'],['3'],['+','op'],
+        ['0','zero'],['.'],['=','eq']
+    ];
+    document.getElementById('calcKeys').innerHTML = KEYS.map(([k, c]) => `<button class="ck ${c || ''}" data-k="${k}">${k}</button>`).join('');
+
+    const fmtNum = n => {
+        if (!isFinite(n)) return 'خطأ';
+        let s = parseFloat(n.toPrecision(12)).toString();
+        if (s.includes('e')) return s;
+        const [i, f] = s.split('.');
+        return i.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (f ? '.' + f : '');
+    };
+    const num = s => parseFloat(String(s).replace(/,/g, ''));
+    function compute(a, b, op) {
+        switch (op) { case '+': return a + b; case '−': return a - b; case '×': return a * b; case '÷': return b === 0 ? NaN : a / b; }
+        return b;
+    }
+    function calcRender() {
+        calcValEl.textContent = calc.err ? 'خطأ' : (calc.cur.endsWith('.') || /\.\d*0$/.test(calc.cur) || calc.cur.includes('e') ? calc.cur : fmtNum(num(calc.cur)));
+        calcExprEl.textContent = calc.prev !== null && calc.op ? `${fmtNum(calc.prev)} ${calc.op}` : '';
+    }
+    function calcKey(k) {
+        if (calc.err && k !== 'AC') calcKey('AC');
+        if (/^\d$/.test(k)) {
+            if (calc.fresh) { calc.cur = k; calc.fresh = false; }
+            else if (calc.cur.replace(/[-.]/g, '').length < 14) calc.cur = calc.cur === '0' ? k : calc.cur + k;
+        } else if (k === '.') {
+            if (calc.fresh) { calc.cur = '0.'; calc.fresh = false; }
+            else if (!calc.cur.includes('.')) calc.cur += '.';
+        } else if (OPS[k]) {
+            if (calc.op && !calc.fresh) {
+                const r = compute(calc.prev, num(calc.cur), calc.op);
+                if (!isFinite(r)) { calc.err = true; calcRender(); return; }
+                calc.prev = r; calc.cur = String(r);
+            } else calc.prev = num(calc.cur);
+            calc.op = k; calc.fresh = true;
+        } else if (k === '=') {
+            if (calc.op) {
+                const r = compute(calc.prev, num(calc.cur), calc.op);
+                if (!isFinite(r)) { calc.err = true; calcRender(); return; }
+                calc.cur = String(parseFloat(r.toPrecision(12))); calc.prev = null; calc.op = null; calc.fresh = true;
+            }
+        } else if (k === 'AC') {
+            calc.cur = '0'; calc.prev = null; calc.op = null; calc.fresh = false; calc.err = false;
+        } else if (k === '⌫') {
+            if (calc.fresh) return;
+            calc.cur = calc.cur.length > 1 && !(calc.cur.length === 2 && calc.cur[0] === '-') ? calc.cur.slice(0, -1) : '0';
+        } else if (k === '%') {
+            calc.cur = String(parseFloat((num(calc.cur) / 100).toPrecision(12)));
+        }
+        calcRender();
+    }
+    document.getElementById('calcKeys').addEventListener('click', e => { const b = e.target.closest('.ck'); if (b) calcKey(b.dataset.k); });
+    document.addEventListener('keydown', e => {
+        if (activeTab !== 'calc' || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+        const map = { '*': '×', '/': '÷', '-': '−', Enter: '=', Backspace: '⌫', Escape: 'AC', Delete: 'AC' };
+        const k = map[e.key] || e.key;
+        if (/^[0-9.+%=]$/.test(k) || ['×','÷','−','⌫','AC'].includes(k)) { e.preventDefault(); calcKey(k); }
+    });
+    calcRender();
+
+    /* ── 3 · Notes ── */
+    let notes = store.get('wp_notes', []);
+    let selId = store.get('wp_note_sel', null);
+    const noteList = document.getElementById('noteList'), noteText = document.getElementById('noteText');
+    const noteDel = document.getElementById('noteDel');
+    let delTimer = null, saveTimer = null;
+
+    const noteTitle = n => (n.text.split('\n').find(l => l.trim()) || 'ملاحظة فارغة').trim();
+    const noteDate  = n => { const d = new Date(n.updated); return `${d.getFullYear()}/${p2(d.getMonth()+1)}/${p2(d.getDate())}`; };
+    const saveNotes = () => { store.set('wp_notes', notes); store.set('wp_note_sel', selId); };
+
+    function renderNotes() {
+        if (!notes.length) { notes = [{ id: Date.now(), text: '', updated: Date.now() }]; selId = notes[0].id; }
+        if (!notes.some(n => n.id === selId)) selId = notes[0].id;
+        noteList.innerHTML = notes.map(n => `
+            <div class="note-item ${n.id === selId ? 'sel' : ''}" data-id="${n.id}">
+                <span dir="auto"></span><span>${noteDate(n)}</span>
+            </div>`).join('');
+        [...noteList.children].forEach((el, i) => el.firstElementChild.textContent = noteTitle(notes[i]));
+        noteText.value = notes.find(n => n.id === selId).text;
+    }
+    noteList.addEventListener('click', e => {
+        const it = e.target.closest('.note-item'); if (!it) return;
+        selId = +it.dataset.id; saveNotes(); renderNotes();
+    });
+    noteText.addEventListener('input', () => {
+        const n = notes.find(x => x.id === selId); if (!n) return;
+        n.text = noteText.value; n.updated = Date.now();
+        const el = noteList.querySelector(`[data-id="${selId}"]`);
+        if (el) el.firstElementChild.textContent = noteTitle(n);
+        clearTimeout(saveTimer); saveTimer = setTimeout(saveNotes, 300);
+    });
+    document.getElementById('noteNew').addEventListener('click', () => {
+        const n = { id: Date.now(), text: '', updated: Date.now() };
+        notes.unshift(n); selId = n.id; saveNotes(); renderNotes(); noteText.focus();
+    });
+    noteDel.addEventListener('click', () => {
+        if (noteDel.dataset.armed !== '1') {          // first click arms, second confirms
+            noteDel.dataset.armed = '1'; noteDel.textContent = 'متأكد؟';
+            delTimer = setTimeout(() => { noteDel.dataset.armed = ''; noteDel.textContent = 'حذف'; }, 2000);
+            return;
+        }
+        clearTimeout(delTimer); noteDel.dataset.armed = ''; noteDel.textContent = 'حذف';
+        notes = notes.filter(n => n.id !== selId); selId = null; renderNotes(); saveNotes();
+    });
+
+    /* ── init ── */
+    renderNotes();
+    setDir(convDir, false);
+    showTab(activeTab);
+    </script>
+</body>
+</html>
